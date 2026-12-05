@@ -12,6 +12,7 @@ import java.io.OutputStreamWriter;
 import java.io.PrintWriter;
 import java.net.InetSocketAddress;
 import java.net.Socket;
+import android.content.Intent;
 
 public class MainActivity extends Activity {
   private EditText campoNombre;
@@ -93,6 +94,8 @@ public class MainActivity extends Activity {
 
         PrintWriter salida = new PrintWriter(new OutputStreamWriter(s.getOutputStream(), "UTF-8"), true);
         BufferedReader entrada = new BufferedReader(new InputStreamReader(s.getInputStream(), "UTF-8"));
+        s.setTcpNoDelay(true);
+        Conexion.salida = salida;
         salida.println("HOLA|" + nombreFinal);
 
         runOnUiThread(() -> {
@@ -104,7 +107,10 @@ public class MainActivity extends Activity {
         String linea;
         while ((linea = entrada.readLine()) != null) {
           if (linea.equals("ACEPTADO")) {
-            runOnUiThread(() -> estado.setText("Conexión exitosa"));
+            runOnUiThread(() -> {
+              estado.setText("Conexión exitosa");
+              startActivity(new Intent(MainActivity.this, TecladoActivity.class));
+            });
           }
         }
       } catch (Exception e) {
@@ -121,6 +127,7 @@ public class MainActivity extends Activity {
           estado.setText(msg);
           botonConectar.setText("Conectar");
           botonConectar.setEnabled(true);
+        Conexion.salida = null;
         });
       }
     }).start();

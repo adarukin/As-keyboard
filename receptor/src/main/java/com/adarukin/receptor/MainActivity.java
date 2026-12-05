@@ -156,8 +156,10 @@ public class MainActivity extends Activity {
           estado.setText("Control detectado: " + nuevo.nombre + " (" + nuevo.ip + ")");
         });
 
-        while (entrada.readLine() != null) {
-          // por ahora no se espera nada más del Control
+        String evento;
+        while ((evento = entrada.readLine()) != null) {
+          final String texto = evento;
+          runOnUiThread(() -> estado.setText(nuevo.nombre + ": " + texto));
         }
       } catch (Exception e) {
         // conexión cerrada o fallida
