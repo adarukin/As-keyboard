@@ -31,6 +31,8 @@ public class TecladoActivity extends Activity {
 
   // modificadores activados (Shift, Ctrl, Alt, Win): se sueltan solos tras la siguiente tecla
   private final Map<String, TextView> activos = new HashMap<>();
+  private final java.util.Set<String> sostenidos = new java.util.HashSet<>();
+  private boolean teclaDuranteSostenido = false;
 
   @Override
   protected void onCreate(Bundle b) {
@@ -51,7 +53,14 @@ public class TecladoActivity extends Activity {
   @Override
   protected void onPause() {
     super.onPause();
-    soltarModificadores();
+    sostenidos.clear();
+    for (TextView t : activos.values()) {
+      estilo(t, false);
+    }
+    activos.clear();
+    for (String id : MODIFICADORES) {
+      Conexion.enviar("K|" + id + "|0");
+    }
   }
 
   private void ocultarBarras() {
@@ -264,6 +273,9 @@ public class TecladoActivity extends Activity {
     return (v, e) -> {
       switch (e.getActionMasked()) {
         case MotionEvent.ACTION_DOWN:
+          if (!sostenidos.isEmpty()) {
+            teclaDuranteSostenido = true;
+          }
           estilo(t, true);
           Conexion.enviar("K|" + id + "|1");
           return true;
@@ -279,28 +291,59 @@ public class TecladoActivity extends Activity {
   }
 
   private View.OnTouchListener modificador(final TextView t, final String id) {
-    return (v, e) -> {
-      if (e.getActionMasked() == MotionEvent.ACTION_DOWN) {
-        if (activos.containsKey(id)) {
-          activos.remove(id);
-          estilo(t, false);
-          Conexion.enviar("K|" + id + "|0");
-        } else {
-          activos.put(id, t);
-          estilo(t, true);
-          Conexion.enviar("K|" + id + "|1");
+    return new View.OnTouchListener() {
+      long inicio;
+      boolean yaActivo;
+
+      @Override
+      public boolean onTouch(View v, MotionEvent e) {
+        switch (e.getActionMasked()) {
+          case MotionEvent.ACTION_DOWN:
+            if (sostenidos.isEmpty()) {
+              teclaDuranteSostenido = false;
+            }
+            inicio = SystemClock.uptimeMillis();
+            yaActivo = activos.containsKey(id);
+            sostenidos.add(id);
+            estilo(t, true);
+            if (!yaActivo) {
+              Conexion.enviar("K|" + id + "|1");
+            }
+            return true;
+          case MotionEvent.ACTION_UP:
+          case MotionEvent.ACTION_CANCEL:
+            sostenidos.remove(id);
+            boolean corto = e.getActionMasked() == MotionEvent.ACTION_UP
+                && SystemClock.uptimeMillis() - inicio < 300
+                && !teclaDuranteSostenido;
+            if (yaActivo) {
+              activos.remove(id);
+              estilo(t, false);
+              Conexion.enviar("K|" + id + "|0");
+            } else if (corto) {
+              activos.put(id, t);
+            } else {
+              estilo(t, false);
+              Conexion.enviar("K|" + id + "|0");
+            }
+            return true;
         }
+        return true;
       }
-      return true;
     };
   }
 
   private void soltarModificadores() {
-    for (Map.Entry<String, TextView> en : activos.entrySet()) {
+    java.util.Iterator<Map.Entry<String, TextView>> it = activos.entrySet().iterator();
+    while (it.hasNext()) {
+      Map.Entry<String, TextView> en = it.next();
+      if (sostenidos.contains(en.getKey())) {
+        continue;
+      }
       estilo(en.getValue(), false);
       Conexion.enviar("K|" + en.getKey() + "|0");
+      it.remove();
     }
-    activos.clear();
   }
 
   // ---------- Botones del mouse ----------

@@ -21,6 +21,8 @@ import java.net.ServerSocket;
 import java.net.Socket;
 import java.util.ArrayList;
 import java.util.Collections;
+import android.content.Intent;
+import android.provider.Settings;
 
 public class MainActivity extends Activity {
 
@@ -40,6 +42,7 @@ public class MainActivity extends Activity {
   private TextView estado;
   private EditText campoPuerto;
   private Button botonServidor;
+  private Button botonAccesibilidad;
   private SharedPreferences prefs;
   private final ArrayList<Cliente> clientes = new ArrayList<>();
   private ArrayAdapter<Cliente> adaptador;
@@ -56,6 +59,9 @@ public class MainActivity extends Activity {
     estado = findViewById(R.id.estado);
     campoPuerto = findViewById(R.id.campoPuerto);
     botonServidor = findViewById(R.id.botonServidor);
+    botonAccesibilidad = findViewById(R.id.botonAccesibilidad);
+    botonAccesibilidad.setOnClickListener(
+        v -> startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)));
     ListView lista = findViewById(R.id.lista);
 
     campoPuerto.setText(prefs.getString("puerto", "8080"));
@@ -158,8 +164,7 @@ public class MainActivity extends Activity {
 
         String evento;
         while ((evento = entrada.readLine()) != null) {
-          final String texto = evento;
-          runOnUiThread(() -> estado.setText(nuevo.nombre + ": " + texto));
+          Remoto.procesar(evento);
         }
       } catch (Exception e) {
         // conexión cerrada o fallida
@@ -228,6 +233,19 @@ public class MainActivity extends Activity {
     }
     String r = sb.toString().trim();
     return r.isEmpty() ? "Sin red (conéctate a Wi-Fi)" : r;
+  }
+
+  @Override
+  protected void onResume() {
+    super.onResume();
+    botonAccesibilidad.setText(Remoto.servicio != null
+        ? "Accesibilidad: ACTIVA ✔"
+        : "Activar accesibilidad (necesario)");
+  }
+
+  @Override
+  public void onBackPressed() {
+    moveTaskToBack(true);
   }
 
   @Override
