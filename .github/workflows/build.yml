@@ -5,6 +5,8 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -19,3 +21,15 @@ jobs:
         with:
           name: apk
           path: "**/build/outputs/apk/debug/*.apk"
+      - name: Publicar APK en Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp control/build/outputs/apk/debug/control-debug.apk As-control.apk
+          cp receptor/build/outputs/apk/debug/receptor-debug.apk As-receptor.apk
+          gh release delete ultima --cleanup-tag --yes --repo "$GITHUB_REPOSITORY" || true
+          gh release create ultima As-control.apk As-receptor.apk \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --title "Última versión" \
+            --notes "APK generados automáticamente en cada compilación."
