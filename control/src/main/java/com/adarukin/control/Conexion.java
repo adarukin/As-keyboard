@@ -10,6 +10,10 @@ public class Conexion {
 
   static void enviar(final String linea) {
     hilo.execute(() -> {
+      if (Bluetooth.conectado()) {
+        Bluetooth.enviar(linea);
+        return;
+      }
       PrintWriter o = salida;
       if (o != null) {
         o.println(linea);
