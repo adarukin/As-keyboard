@@ -23,7 +23,7 @@ public class TecladoActivity extends Activity {
   private static final float SENSIBILIDAD = 2.0f;      // velocidad del cursor
   private static final int COLOR_FONDO = 0xFF101418;
   private static final int COLOR_TECLA = 0xFF2A323B;
-  private static final int COLOR_PULSADA = 0xFF4C8DFF;
+  private static final int COLOR_PULSADA = 0xFF22C55E;
   private static final int COLOR_PAD = 0xFF1B2128;
   private static final float ESPACIO_BLOQUES = 0.35f;
   private static final List<String> MODIFICADORES =
@@ -136,7 +136,10 @@ public class TecladoActivity extends Activity {
     k(f3, ";", "SEMICOLON");
     k(f3, "'", "QUOTE");
     k(f3, "Enter", "ENTER", 2.25f);
-    esp(f3, ESPACIO_BLOQUES + 3f);
+    esp(f3, ESPACIO_BLOQUES);
+    k(f3, "´", "ACUTE");
+    k(f3, "Ñ", "ENIE");
+    esp(f3, 1f);
 
     // Fila 4: ZXCV
     LinearLayout f4 = fila(izq);
@@ -148,7 +151,7 @@ public class TecladoActivity extends Activity {
     k(f4, "Shift", "RSHIFT", 2.75f);
     esp(f4, ESPACIO_BLOQUES);
     esp(f4, 1f);
-    k(f4, "↑", "UP");
+    k(f4, "▲", "UP");
     esp(f4, 1f);
 
     // Fila 5: Ctrl, Win, Alt, Espacio...
@@ -162,9 +165,9 @@ public class TecladoActivity extends Activity {
     k(f5, "Menú", "MENU", 1.25f);
     k(f5, "Ctrl", "RCTRL", 1.25f);
     esp(f5, ESPACIO_BLOQUES);
-    k(f5, "←", "LEFT");
-    k(f5, "↓", "DOWN");
-    k(f5, "→", "RIGHT");
+    k(f5, "◀", "LEFT");
+    k(f5, "▼", "DOWN");
+    k(f5, "▶", "RIGHT");
 
     // ----- Lado derecho: touchpad + L/R + deslizador -----
     LinearLayout der = new LinearLayout(this);

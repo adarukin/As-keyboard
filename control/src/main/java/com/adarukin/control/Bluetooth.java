@@ -81,6 +81,8 @@ public class Bluetooth {
     USOS.put("DOWN", 0x51);
     USOS.put("UP", 0x52);
     USOS.put("MENU", 0x65);
+    USOS.put("ENIE", 0x33);
+    USOS.put("ACUTE", 0x2F);
   }
 
   private static final BluetoothHidDevice.Callback CALLBACK = new BluetoothHidDevice.Callback() {
